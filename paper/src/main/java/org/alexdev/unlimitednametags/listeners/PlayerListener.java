@@ -1,6 +1,5 @@
 package org.alexdev.unlimitednametags.listeners;
 
-import com.destroystokyo.paper.event.player.PlayerJumpEvent;
 import com.github.Anon8281.universalScheduler.scheduling.tasks.MyScheduledTask;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.protocol.player.User;
@@ -19,7 +18,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityEvent;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
-import org.bukkit.event.entity.EntityToggleGlideEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.potion.PotionEffectType;
@@ -45,6 +43,7 @@ public class PlayerListener implements PackSendHandler {
     private final Map<UUID, UUID> gameModeRecoveryRunIds;
     private final Map<UUID, MyScheduledTask> respawnShowTasks;
     private final Map<UUID, Location> playerWorlds;
+    private final Map<UUID, Integer> elytraTasks = new ConcurrentHashMap<>();
     private static final long[] TELEPORT_SYNC_DELAYS = {5L, 20L, 60L, 100L};
 
     public PlayerListener(UnlimitedNameTags plugin) {
@@ -220,6 +219,7 @@ public class PlayerListener implements PackSendHandler {
         onlinePlayers.remove(event.getPlayer().getUniqueId(), event.getPlayer());
         playerEntityId.remove(event.getPlayer().getEntityId());
         playerWorlds.remove(event.getPlayer().getUniqueId());
+        elytraTasks.remove(event.getPlayer().getUniqueId());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -426,37 +426,6 @@ public class PlayerListener implements PackSendHandler {
     public void onTeleport(@NotNull PlayerTeleportEvent event) {
         handlePositionChange(event.getPlayer(), event.getFrom(), event.getTo());
     }
-
-//    public void logicElytra(Player player) {
-//        if (!plugin.getNametagManager().isEffectiveShowOwnNametag(player)) {
-//            return;
-//        }
-//
-//        plugin.getNametagManager().getPacketDisplays(player).forEach(packetDisplayText -> {
-//            packetDisplayText.hideForOwner();
-//
-//            plugin.getTaskScheduler().runTaskLaterAsynchronously(packetDisplayText::showForOwner, 20);
-//        });
-//    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onPlayerJump(@NotNull PlayerJumpEvent event) {
-        plugin.getPlayerListener().logicElytra(event.getPlayer());
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onEntityToggleGlide(@NotNull EntityToggleGlideEvent event) {
-        if (event.getEntity() instanceof Player player) {
-            plugin.getPlayerListener().logicElytra(player);
-        }
-    }
-
-    @EventHandler
-    public void onPlayerQuit(@NotNull PlayerQuitEvent event) {
-        elytraTasks.remove(event.getPlayer().getUniqueId());
-    }
-
-    private final Map<UUID, Integer> elytraTasks = new ConcurrentHashMap<>();
 
     public void logicElytra(Player player) {
         if (!plugin.getNametagManager().isEffectiveShowOwnNametag(player)) {
