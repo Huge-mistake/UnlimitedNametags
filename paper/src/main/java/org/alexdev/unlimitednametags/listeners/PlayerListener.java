@@ -438,7 +438,7 @@ public class PlayerListener implements PackSendHandler {
         plugin.getNametagManager().getPacketDisplays(player).forEach(packetDisplayText -> {
             packetDisplayText.hideForOwner();
 
-            plugin.getTaskScheduler().runTaskLaterAsynchronously(packetDisplayText::showForOwner, 5);
+            plugin.getTaskScheduler().runTaskLaterAsynchronously(packetDisplayText::showForOwner, 20);
         });
     }
     

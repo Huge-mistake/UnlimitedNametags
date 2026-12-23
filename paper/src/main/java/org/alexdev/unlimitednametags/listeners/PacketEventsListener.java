@@ -120,7 +120,7 @@ public class PacketEventsListener extends PacketListenerAbstract {
         switch (packet.getAction()) {
             case START_SNEAKING -> plugin.getNametagManager().updateSneaking(player.get(), true);
             case STOP_SNEAKING -> plugin.getNametagManager().updateSneaking(player.get(), false);
-            case START_FLYING_WITH_ELYTRA -> plugin.getPlayerListener().logicElytra(player.get());
+            //case START_FLYING_WITH_ELYTRA -> plugin.getPlayerListener().logicElytra(player.get());
         }
     }
 
