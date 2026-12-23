@@ -19,6 +19,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityEvent;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
+import org.bukkit.event.entity.EntityToggleGlideEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.potion.PotionEffectType;
@@ -26,6 +27,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class PlayerListener implements PackSendHandler {
 
@@ -425,20 +427,55 @@ public class PlayerListener implements PackSendHandler {
         handlePositionChange(event.getPlayer(), event.getFrom(), event.getTo());
     }
 
+//    public void logicElytra(Player player) {
+//        if (!plugin.getNametagManager().isEffectiveShowOwnNametag(player)) {
+//            return;
+//        }
+//
+//        plugin.getNametagManager().getPacketDisplays(player).forEach(packetDisplayText -> {
+//            packetDisplayText.hideForOwner();
+//
+//            plugin.getTaskScheduler().runTaskLaterAsynchronously(packetDisplayText::showForOwner, 20);
+//        });
+//    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerJump(@NotNull PlayerJumpEvent event) {
         plugin.getPlayerListener().logicElytra(event.getPlayer());
     }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onEntityToggleGlide(@NotNull EntityToggleGlideEvent event) {
+        if (event.getEntity() instanceof Player player) {
+            plugin.getPlayerListener().logicElytra(player);
+        }
+    }
+
+    @EventHandler
+    public void onPlayerQuit(@NotNull PlayerQuitEvent event) {
+        elytraTasks.remove(event.getPlayer().getUniqueId());
+    }
+
+    private final Map<UUID, Integer> elytraTasks = new ConcurrentHashMap<>();
 
     public void logicElytra(Player player) {
         if (!plugin.getNametagManager().isEffectiveShowOwnNametag(player)) {
             return;
         }
 
+        UUID uuid = player.getUniqueId();
+        int taskId = elytraTasks.merge(uuid, 1, Integer::sum);
+
         plugin.getNametagManager().getPacketDisplays(player).forEach(packetDisplayText -> {
             packetDisplayText.hideForOwner();
 
-            plugin.getTaskScheduler().runTaskLaterAsynchronously(packetDisplayText::showForOwner, 20);
+            plugin.getTaskScheduler().runTaskLaterAsynchronously(() -> {
+                if (elytraTasks.getOrDefault(uuid, 0) != taskId) {
+                    return;
+                }
+
+                packetDisplayText.showForOwner();
+            }, 20);
         });
     }
     
