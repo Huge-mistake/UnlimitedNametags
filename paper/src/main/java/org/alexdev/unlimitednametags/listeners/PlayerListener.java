@@ -1,5 +1,6 @@
 package org.alexdev.unlimitednametags.listeners;
 
+import com.destroystokyo.paper.event.player.PlayerJumpEvent;
 import com.github.Anon8281.universalScheduler.scheduling.tasks.MyScheduledTask;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.protocol.player.User;
@@ -18,7 +19,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityEvent;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
-import org.bukkit.event.entity.EntityToggleGlideEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.potion.PotionEffectType;
@@ -426,10 +426,8 @@ public class PlayerListener implements PackSendHandler {
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onEntityToggleGlide(EntityToggleGlideEvent event) {
-        if (event.getEntity() instanceof Player player) {
-            plugin.getPlayerListener().logicElytra(player);
-        }
+    public void onPlayerJump(@NotNull PlayerJumpEvent event) {
+        plugin.getPlayerListener().logicElytra(event.getPlayer());
     }
 
     public void logicElytra(Player player) {
