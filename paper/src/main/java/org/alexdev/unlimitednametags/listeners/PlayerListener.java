@@ -427,7 +427,7 @@ public class PlayerListener implements PackSendHandler {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onEntityToggleGlide(EntityToggleGlideEvent event) {
-        if (event.isGliding() && event.getEntity() instanceof Player player) {
+        if (event.getEntity() instanceof Player player) {
             plugin.getPlayerListener().logicElytra(player);
         }
     }
